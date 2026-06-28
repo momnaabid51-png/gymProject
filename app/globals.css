@@ -1,0 +1,42 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --font-heading: "F37 Moon", Arial, sans-serif;
+  --font-body: Arial, Helvetica, sans-serif;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background: #ffffff;
+  color: #2d2926;
+  font-family: var(--font-body);
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  font-family: var(--font-heading);
+}
+
+@layer components {
+  .btn-primary {
+    @apply inline-flex items-center justify-center rounded-pill bg-brand-primary px-7 py-3 text-sm font-semibold uppercase tracking-wide text-white transition hover:bg-brand-secondary;
+  }
+  .btn-secondary {
+    @apply inline-flex items-center justify-center rounded-pill bg-brand-secondary px-7 py-3 text-sm font-semibold uppercase tracking-wide text-white transition hover:bg-brand-primary;
+  }
+  .btn-outline {
+    @apply inline-flex items-center justify-center rounded-pill border border-white px-7 py-3 text-sm font-semibold uppercase tracking-wide text-white transition hover:bg-white hover:text-brand-secondary;
+  }
+  .container-x {
+    @apply mx-auto w-full max-w-container px-4 sm:px-6 lg:px-8;
+  }
+}
