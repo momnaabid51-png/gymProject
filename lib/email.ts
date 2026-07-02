@@ -59,6 +59,42 @@ function orderHtml(data: OrderEmailData, heading: string): string {
   </div>`;
 }
 
+export type ContactEmailData = {
+  name: string;
+  email: string;
+  message: string;
+};
+
+function contactHtml(data: ContactEmailData): string {
+  return `
+  <div style="font-family:Arial,sans-serif;max-width:600px;margin:0 auto;color:#2D2926">
+    <div style="background:${BRAND};color:#fff;padding:24px;border-radius:8px 8px 0 0">
+      <h1 style="margin:0;font-size:22px">New contact form message</h1>
+    </div>
+    <div style="border:1px solid #eee;border-top:none;padding:24px;border-radius:0 0 8px 8px">
+      <p><strong>From:</strong> ${data.name} (${data.email})</p>
+      <p style="white-space:pre-wrap">${data.message}</p>
+    </div>
+  </div>`;
+}
+
+export async function sendContactEmail(data: ContactEmailData): Promise<{
+  sent: boolean;
+  reason?: string;
+}> {
+  if (!resend) {
+    return { sent: false, reason: "RESEND_API_KEY not configured (stub mode)" };
+  }
+  await resend.emails.send({
+    from: FROM,
+    to: ADMIN_EMAIL,
+    replyTo: data.email,
+    subject: `Contact form: ${data.name}`,
+    html: contactHtml(data),
+  });
+  return { sent: true };
+}
+
 export async function sendOrderEmails(data: OrderEmailData): Promise<{
   sent: boolean;
   reason?: string;

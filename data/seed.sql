@@ -48,11 +48,21 @@ create table if not exists order_items (
   created_at timestamptz default now()
 );
 
+create table if not exists newsletter_subscribers (
+  id uuid primary key default gen_random_uuid(),
+  email text unique not null,
+  created_at timestamptz default now()
+);
+
 -- ---------- RLS ----------
 alter table categories enable row level security;
 alter table products enable row level security;
 alter table orders enable row level security;
 alter table order_items enable row level security;
+alter table newsletter_subscribers enable row level security;
+
+create policy "Anyone can subscribe" on newsletter_subscribers
+  for insert with check (true);
 
 create policy "Public read categories" on categories for select using (true);
 create policy "Public read products" on products for select using (true);

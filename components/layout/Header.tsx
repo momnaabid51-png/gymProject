@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { useCart } from "@/context/CartContext";
 import { categories } from "@/data/products";
@@ -30,7 +31,16 @@ function Logo() {
 
 export default function Header() {
   const { itemCount } = useCart();
+  const router = useRouter();
   const [open, setOpen] = useState(false);
+  const [query, setQuery] = useState("");
+
+  function handleSearch(e: React.FormEvent) {
+    e.preventDefault();
+    const trimmed = query.trim();
+    router.push(trimmed ? `/shop?search=${encodeURIComponent(trimmed)}` : "/shop");
+    setOpen(false);
+  }
 
   return (
     <header className="sticky top-0 z-40 bg-white shadow-sm">
@@ -47,19 +57,26 @@ export default function Header() {
 
         <Logo />
 
-        <div className="hidden flex-1 items-center lg:flex">
-          <label className="flex w-full max-w-md items-center gap-2 rounded-pill border border-gray-200 px-4 py-2">
-            <svg className="h-4 w-4 text-gray-400" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
-              <circle cx="11" cy="11" r="7" />
-              <path strokeLinecap="round" d="m21 21-4.3-4.3" />
-            </svg>
+        <form
+          onSubmit={handleSearch}
+          className="hidden flex-1 items-center lg:flex"
+        >
+          <label className="flex w-full max-w-md items-center gap-2 rounded-pill border border-gray-200 px-4 py-2 focus-within:border-brand-primary">
+            <button type="submit" aria-label="Search" className="shrink-0">
+              <svg className="h-4 w-4 text-gray-400" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
+                <circle cx="11" cy="11" r="7" />
+                <path strokeLinecap="round" d="m21 21-4.3-4.3" />
+              </svg>
+            </button>
             <input
               type="search"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
               placeholder="Search gym equipment"
               className="w-full bg-transparent text-sm outline-none"
             />
           </label>
-        </div>
+        </form>
 
         <div className="flex items-center gap-4">
           <Link href="/account" aria-label="Account" className="hidden sm:block">
@@ -97,7 +114,24 @@ export default function Header() {
 
       {open && (
         <nav className="border-t border-gray-100 lg:hidden">
-          <div className="container-x flex flex-col py-2 text-sm font-semibold text-ink">
+          <div className="container-x flex flex-col gap-3 py-3 text-sm font-semibold text-ink">
+            <form onSubmit={handleSearch}>
+              <label className="flex items-center gap-2 rounded-pill border border-gray-200 px-4 py-2 focus-within:border-brand-primary">
+                <button type="submit" aria-label="Search" className="shrink-0">
+                  <svg className="h-4 w-4 text-gray-400" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
+                    <circle cx="11" cy="11" r="7" />
+                    <path strokeLinecap="round" d="m21 21-4.3-4.3" />
+                  </svg>
+                </button>
+                <input
+                  type="search"
+                  value={query}
+                  onChange={(e) => setQuery(e.target.value)}
+                  placeholder="Search gym equipment"
+                  className="w-full bg-transparent text-sm font-normal outline-none"
+                />
+              </label>
+            </form>
             {navLinks.map((l) => (
               <Link
                 key={l.href}

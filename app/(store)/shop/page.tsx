@@ -7,7 +7,12 @@ export const metadata = {
 export default function ShopPage({
   searchParams,
 }: {
-  searchParams: { category?: string };
+  searchParams: { category?: string; search?: string };
 }) {
-  return <ShopClient initialCategory={searchParams.category} />;
+  return (
+    <ShopClient
+      initialCategory={searchParams.category}
+      initialSearch={searchParams.search}
+    />
+  );
 }

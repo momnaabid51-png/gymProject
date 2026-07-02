@@ -1,4 +1,7 @@
+"use client";
+
 import Link from "next/link";
+import { useState } from "react";
 
 const shopLinks = [
   { label: "Dumbbells", href: "/shop?category=dumbbells" },
@@ -9,15 +12,49 @@ const shopLinks = [
 ];
 
 const infoLinks = [
-  { label: "Contact Us", href: "#" },
-  { label: "Delivery Information", href: "#" },
-  { label: "FAQ", href: "#" },
-  { label: "Warranty", href: "#" },
-  { label: "Return Policy", href: "#" },
-  { label: "Terms of Service", href: "#" },
+  { label: "Contact Us", href: "/contact" },
+  { label: "Delivery Information", href: "/delivery-information" },
+  { label: "FAQ", href: "/faq" },
+  { label: "Warranty", href: "/warranty" },
+  { label: "Return Policy", href: "/returns" },
+  { label: "Terms of Service", href: "/terms-of-service" },
 ];
 
+type SubscribeStatus = "idle" | "loading" | "success" | "error";
+
 export default function Footer() {
+  const [email, setEmail] = useState("");
+  const [status, setStatus] = useState<SubscribeStatus>("idle");
+  const [message, setMessage] = useState("");
+
+  async function handleSubscribe(e: React.FormEvent) {
+    e.preventDefault();
+    setStatus("loading");
+    setMessage("");
+
+    try {
+      const res = await fetch("/api/newsletter", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email }),
+      });
+      const data = await res.json();
+
+      if (!res.ok) {
+        setStatus("error");
+        setMessage(data.error ?? "Something went wrong");
+        return;
+      }
+
+      setStatus("success");
+      setMessage("You're on the list! Watch your inbox.");
+      setEmail("");
+    } catch {
+      setStatus("error");
+      setMessage("Network error — please try again");
+    }
+  }
+
   return (
     <footer className="mt-20 bg-brand-dark text-white">
       <div className="container-x grid gap-10 py-14 md:grid-cols-2 lg:grid-cols-4">
@@ -64,15 +101,27 @@ export default function Footer() {
           <p className="mt-4 text-sm text-white/70">
             Automatic discounts. Early access. Restock reminders. No spam.
           </p>
-          <form className="mt-4 flex flex-col gap-3">
+          <form className="mt-4 flex flex-col gap-3" onSubmit={handleSubscribe}>
             <input
               type="email"
+              required
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
               placeholder="Enter your email"
               className="rounded-md bg-white/10 px-4 py-2.5 text-sm text-white placeholder-white/50 outline-none focus:bg-white/20"
             />
-            <button type="submit" className="btn-primary">
-              Subscribe
+            <button type="submit" className="btn-primary" disabled={status === "loading"}>
+              {status === "loading" ? "Subscribing…" : "Subscribe"}
             </button>
+            {message && (
+              <p
+                className={`text-xs ${
+                  status === "error" ? "text-red-300" : "text-emerald-300"
+                }`}
+              >
+                {message}
+              </p>
+            )}
           </form>
         </div>
       </div>

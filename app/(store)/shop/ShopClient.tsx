@@ -13,16 +13,26 @@ const sortOptions = [
 
 export default function ShopClient({
   initialCategory,
+  initialSearch,
 }: {
   initialCategory?: string;
+  initialSearch?: string;
 }) {
   const [category, setCategory] = useState(initialCategory ?? "all");
   const [sort, setSort] = useState("featured");
+  const [search, setSearch] = useState(initialSearch ?? "");
 
   const filtered = useMemo(() => {
-    let list = products.filter(
-      (p) => category === "all" || p.category === category
-    );
+    const query = search.trim().toLowerCase();
+    let list = products.filter((p) => {
+      const matchesCategory = category === "all" || p.category === category;
+      const matchesSearch =
+        !query ||
+        p.name.toLowerCase().includes(query) ||
+        p.description.toLowerCase().includes(query) ||
+        getCategoryName(p.category).toLowerCase().includes(query);
+      return matchesCategory && matchesSearch;
+    });
     switch (sort) {
       case "price-asc":
         list = [...list].sort((a, b) => a.price - b.price);
@@ -35,7 +45,7 @@ export default function ShopClient({
         break;
     }
     return list;
-  }, [category, sort]);
+  }, [category, sort, search]);
 
   const heading =
     category === "all" ? "Shop All Equipment" : getCategoryName(category);
@@ -88,24 +98,40 @@ export default function ShopClient({
             ))}
           </div>
 
-          <label className="flex items-center gap-2 text-sm">
-            <span className="text-gray-500">Sort:</span>
-            <select
-              value={sort}
-              onChange={(e) => setSort(e.target.value)}
-              className="rounded-md border border-gray-200 px-3 py-1.5 text-sm outline-none focus:border-brand-primary"
-            >
-              {sortOptions.map((o) => (
-                <option key={o.value} value={o.value}>
-                  {o.label}
-                </option>
-              ))}
-            </select>
-          </label>
+          <div className="flex items-center gap-3">
+            <input
+              type="search"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder="Search products…"
+              className="w-48 rounded-md border border-gray-200 px-3 py-1.5 text-sm outline-none focus:border-brand-primary"
+            />
+            <label className="flex items-center gap-2 text-sm">
+              <span className="text-gray-500">Sort:</span>
+              <select
+                value={sort}
+                onChange={(e) => setSort(e.target.value)}
+                className="rounded-md border border-gray-200 px-3 py-1.5 text-sm outline-none focus:border-brand-primary"
+              >
+                {sortOptions.map((o) => (
+                  <option key={o.value} value={o.value}>
+                    {o.label}
+                  </option>
+                ))}
+              </select>
+            </label>
+          </div>
         </div>
 
         <p className="mt-5 text-sm text-gray-500">
           Showing {filtered.length} product{filtered.length !== 1 && "s"}
+          {search && (
+            <>
+              {" "}
+              for &ldquo;<span className="font-medium text-ink">{search}</span>
+              &rdquo;
+            </>
+          )}
         </p>
 
         <div className="mt-6 grid grid-cols-2 gap-6 sm:grid-cols-3 lg:grid-cols-4">
@@ -116,7 +142,9 @@ export default function ShopClient({
 
         {filtered.length === 0 && (
           <p className="py-20 text-center text-gray-500">
-            No products found in this category.
+            {search
+              ? `No products match "${search}".`
+              : "No products found in this category."}
           </p>
         )}
       </div>
